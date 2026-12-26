@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeQuiz Arena - Quiz Manga &amp; Anime</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Trame halftone manga claire pour le quiz et les résultats */
+        .bg-manga-clean {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(rgba(15, 23, 42, 0.08) 1.2px, transparent 1.2px),
+                radial-gradient(circle at 12% 12%, rgba(249, 115, 22, 0.08), transparent 40%),
+                radial-gradient(circle at 88% 88%, rgba(14, 165, 233, 0.09), transparent 42%);
+            background-size: 16px 16px, 100% 100%, 100% 100%;
+        }
+        /* Arrière-plan d'accueil : image 1000143133.png + fresque énergétique épique en secours */
+        #home-screen {
+            position: relative;
+            background-color: #0f172a;
+            background-image:
+                radial-gradient(circle at 50% 88%, rgba(251, 146, 60, 0.85) 0%, rgba(234, 88, 12, 0.35) 35%, transparent 62%),
+                radial-gradient(circle at 14% 28%, rgba(220, 38, 38, 0.72) 0%, rgba(15, 23, 42, 0.65) 45%, transparent 70%),
+                radial-gradient(circle at 86% 26%, rgba(56, 189, 248, 0.9) 0%, rgba(2, 132, 199, 0.45) 40%, transparent 68%),
+                linear-gradient(135deg, #1e1b4b 0%, #0f172a 48%, #0c4a6e 100%);
+        }
+        .home-photo-layer {
+            background-image: url('1000143133.png');
+        /* Carte totalement transparente pour laisser apparaître pleinement l'illustration */
+        .manga-glass {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.25);
+        }
+        /* Halo lumineux pour garantir la lisibilité du texte sur fond transparent */
+        .text-halo {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 20px rgba(255, 255, 255, 0.85), 0 1px 2px rgba(255, 255, 255, 1);
+        }
+        /* Carte style case de manga avec ombre portée 3D franche */
+        .manga-card {
+            background: #ffffff;
+            border: 3px solid #0f172a;
+            box-shadow: 7px 7px 0px #0f172a;
+        }
+        /* Boutons style manga */
+        .manga-btn {
+            border: 2.5px solid #0f172a;
+            box-shadow: 4px 4px 0px #0f172a;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+        .manga-btn:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #0f172a;
+        }
+        .manga-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #0f172a;
+        }
+        /* Titre "Arena" parfaitement contrasté et lisible */
+        .title-arena {
+            color: #ea580c;
+            -webkit-text-stroke: 1.5px #0f172a;
+            text-shadow: 3px 3px 0px #0f172a;
+        }
+        /* Case SVG harmonieuse dans le quiz */
+        .svg-frame {
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.55) 100%),
+                radial-gradient(rgba(15, 23, 42, 0.09) 1.2px, transparent 1.2px);
+            background-size: 100% 100%, 12px 12px;
+            border: 3px solid #0f172a;
+            box-shadow: 6px 6px 0px #0f172a;
+            height: 200px;
+        }
+        @media (min-width: 640px) {
+            .svg-frame {
+                height: 220px;
+            }
+        }
+        .svg-frame svg {
+            width: 100%;
+            height: 100%;
+            max-width: 190px;
+            max-height: 190px;
+            display: block;
+            margin: 0 auto;
+        }
+        .svg-origin-center {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes spinFast { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes pulseAura { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-spin-slow { animation: spinSlow 6s linear infinite; }
+        .animate-spin-fast { animation: spinFast 1.4s linear infinite; }
+        .animate-pulse-aura { animation: pulseAura 3.5s ease-in-out infinite; }
+        .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="bg-manga-clean min-h-screen flex flex-col text-slate-900">
+
+    <!-- ========================================================= -->
+    <!-- 1. ÉCRAN D'ACCUEIL (Fresque d'énergies + 1000143133.png)  -->
+    <!-- ========================================================= -->
+    <section id="home-screen" class="relative min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+        <!-- Couche 1 : Fresque SVG épique toujours visible même sans fichier image externe -->
+        <svg class="absolute inset-0 w-full h-full object-cover pointer-events-none z-0" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+                <radialGradient id="narutoAura" cx="50%" cy="85%" r="55%">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                    <stop offset="35%" stop-color="#f97316" stop-opacity="0.8"/>
+                    <stop offset="75%" stop-color="#ea580c" stop-opacity="0.25"/>
+                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="ichigoAura" cx="15%" cy="30%" r="48%">
+                    <stop offset="0%" stop-color="#ef4444" stop-opacity="0.85"/>
+                    <stop offset="45%" stop-color="#991b1b" stop-opacity="0.55"/>
+                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="gokuAura" cx="85%" cy="28%" r="50%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                    <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.85"/>
+                    <stop offset="65%" stop-color="#0284c7" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+
+            <!-- Trois grandes auras Shonen -->
+            <rect width="1200" height="800" fill="url(#ichigoAura)" class="animate-pulse-aura"/>
+            <rect width="1200" height="800" fill="url(#gokuAura)" class="animate-pulse-aura"/>
+            <rect width="1200" height="800" fill="url(#narutoAura)"/>
+
+            <!-- Énergie de katana noir & rouge (gauche - Ichigo Bankai) -->
+            <g stroke-linecap="round" opacity="0.85">
+                <path d="M-40 520 Q180 340 420 260 Q220 400 80 620 Z" fill="#0f172a" stroke="#ef4444" stroke-width="5"/>
+                <path d="M60 120 Q220 240 450 320" fill="none" stroke="#dc2626" stroke-width="8" opacity="0.8"/>
+                <path d="M20 210 Q180 310 380 410" fill="none" stroke="#fca5a5" stroke-width="3.5" opacity="0.9"/>
+            </g>
+
+            <!-- Rayons Kaméhaméha bleu cyan électrique (droite - Goku UI) -->
+            <g stroke-linecap="round">
+                <polygon points="1220,120 740,360 1220,380" fill="#38bdf8" opacity="0.38"/>
+                <polygon points="1220,190 680,320 1220,320" fill="#e0f2fe" opacity="0.55"/>
+                <line x1="1200" y1="80" x2="720" y2="340" stroke="#7dd3fc" stroke-width="4" opacity="0.85"/>
+                <line x1="1200" y1="220" x2="650" y2="410" stroke="#ffffff" stroke-width="3" opacity="0.9"/>
+                <line x1="1200" y1="310" x2="760" y2="490" stroke="#0ea5e9" stroke-width="5" opacity="0.75"/>
+            </g>
+
+            <!-- Double Rasenshuriken tourbillonnant en bas (Naruto Mode Ermite) -->
+            <g transform="translate(240 660)" opacity="0.85">
+                <g class="animate-spin-fast svg-origin-center">
+                    <path d="M0 -85 Q35 -30 0 0 Q-35 -30 0 -85 Z" fill="#fef08a"/>
+                    <path d="M85 0 Q30 35 0 0 Q30 -35 85 0 Z" fill="#fef08a"/>
+                    <path d="M0 85 Q-35 30 0 0 Q35 30 0 85 Z" fill="#fef08a"/>
+                    <path d="M-85 0 Q-30 -35 0 0 Q-30 35 -85 0 Z" fill="#fef08a"/>
+                </g>
+                <circle r="26" fill="#ffffff" stroke="#f97316" stroke-width="6"/>
+            </g>
+            <g transform="translate(960 660)" opacity="0.85">
+                <g class="animate-spin-fast svg-origin-center">
+                    <path d="M0 -85 Q35 -30 0 0 Q-35 -30 0 -85 Z" fill="#fef08a"/>
+                    <path d="M85 0 Q30 35 0 0 Q30 -35 85 0 Z" fill="#fef08a"/>
+                    <path d="M0 85 Q-35 30 0 0 Q35 30 0 85 Z" fill="#fef08a"/>
+                    <path d="M-85 0 Q-30 -35 0 0 Q-30 35 -85 0 Z" fill="#fef08a"/>
+                </g>
+                <circle r="26" fill="#ffffff" stroke="#f97316" stroke-width="6"/>
+            </g>
+
+            <!-- Lignes de vitesse manga -->
+            <g stroke="#ffffff" stroke-opacity="0.22" stroke-width="2">
+                <line x1="600" y1="400" x2="0" y2="0"/>
+                <line x1="600" y1="400" x2="320" y2="0"/>
+                <line x1="600" y1="400" x2="880" y2="0"/>
+                <line x1="600" y1="400" x2="1200" y2="0"/>
+                <line x1="600" y1="400" x2="0" y2="800"/>
+                <line x1="600" y1="400" x2="1200" y2="800"/>
+            </g>
+        </svg>
+
+        <!-- Couche 2 : Ton image 1000143133.png (s'affiche automatiquement quand elle est dans le même dossier) -->
+        <div class="home-photo-layer absolute inset-0 z-0 pointer-events-none"></div>
+
+        <!-- Bulle principale semi-transparente avec forte lisibilité -->
+        <div class="relative z-10 w-full max-w-xl manga-glass rounded-3xl p-6 sm:p-10 text-center animate-slide-up">
+            <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 text-halo mb-2 leading-tight">
+                AnimeQuiz <span class="title-arena">Arena</span>
+            </h1>
+
+            <p class="text-lg sm:text-xl font-black text-orange-600 text-halo tracking-wide mb-3">
+                Teste tes connaissances d’otaku
+            </p>
+
+            <p class="text-sm sm:text-base text-slate-900 font-bold text-halo max-w-md mx-auto mb-6 leading-relaxed">
+                Affronte <strong>10 questions inédites</strong> sur <strong>15 manga cultes</strong> avec des dessins SVG soignés et une non-répétition stricte : aucune question déjà posée ne revient !
+            </p>
+
+            <!-- Barre de progression de la banque (60 questions) -->
+            <div class="bg-white/95 border-2 border-slate-900 rounded-2xl p-4 mb-5 shadow-[4px_4px_0_#0f172a]">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold mb-2">
+                    <span class="text-slate-900">Déjà vues : <strong id="home-seen-count" class="text-slate-950">0</strong> / 60</span>
+                    <span class="text-sky-700"><strong id="home-remaining-count">60</strong> inédites restantes</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-900">
+                    <div id="bank-progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-red-600 to-sky-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Option chronomètre -->
+            <div class="flex items-center justify-center mb-6">
+                <label class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/95 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] cursor-pointer select-none text-xs sm:text-sm font-extrabold text-slate-900">
+                    <input type="checkbox" id="timer-toggle" class="w-4 h-4 accent-orange-500">
+                    <span>Activer le chronomètre (20 s / question)</span>
+                </label>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="start-quiz-btn" class="manga-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-orange-500 via-red-600 to-sky-500 text-white font-black text-base sm:text-lg">
+                    Commencer le Quiz
+                </button>
+                <button id="reset-history-btn" class="manga-btn w-full sm:w-auto px-5 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-sm">
+                    Réinitialiser l'historique
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. ÉCRAN DU QUIZ (thème clair manga épuré)                -->
+    <!-- ========================================================= -->
+    <section id="quiz-screen" class="hidden min-h-screen w-full flex flex-col bg-manga-clean">
+        <header class="w-full max-w-4xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between gap-3">
+            <button id="quiz-home-btn" class="manga-btn px-3.5 py-2 rounded-xl bg-white text-xs sm:text-sm font-extrabold text-slate-900">
+                ← Accueil
+            </button>
+            <span id="quiz-anime-badge" class="px-3.5 py-1.5 rounded-full bg-orange-100 text-orange-900 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] text-xs font-black uppercase tracking-wider">
+                Manga
+            </span>
+            <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-black">
+                <span id="quiz-timer-badge" class="hidden px-3 py-1 rounded-xl bg-amber-100 border-2 border-slate-900 text-amber-900">⏱ <span id="timer-value">20</span>s</span>
+                <span class="px-3 py-1 rounded-xl bg-white border-2 border-slate-900">Q <span id="quiz-q-num">1</span>/10</span>
+            </div>
+        </header>
+
+        <main class="flex-1 w-full max-w-4xl mx-auto px-4 pb-8 flex flex-col justify-center">
+            <!-- Barre de progression de la partie -->
+            <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-900 mb-5">
+                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-red-600 to-sky-500 transition-all duration-500" style="width: 10%"></div>
+            </div>
+
+            <!-- Carte question + illustration SVG -->
+            <div class="manga-card rounded-3xl p-5 sm:p-8 animate-fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-5 flex flex-col items-center">
+                        <div id="question-svg-box" class="svg-frame w-full max-w-[260px] rounded-2xl flex items-center justify-center p-3 sm:p-4 overflow-hidden"></div>
+                    </div>
+
+                    <div class="md:col-span-7">
+                        <h2 id="quiz-question-text" class="text-lg sm:text-2xl font-black text-slate-900 leading-snug mb-5"></h2>
+                        <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Explication immédiate -->
+                <div id="quiz-explanation" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-2 animate-slide-up">
+                    <div class="flex items-start gap-3">
+                        <span id="explanation-emoji" class="text-2xl shrink-0"></span>
+                        <div>
+                            <h3 id="explanation-title" class="font-black text-sm sm:text-base mb-1"></h3>
+                            <p id="explanation-body" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between gap-3">
+                    <span class="text-sm font-black text-emerald-700">Score actuel : <span id="quiz-score">0</span></span>
+                    <button id="next-question-btn" class="hidden manga-btn px-7 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm sm:text-base">
+                        Question suivante →
+                    </button>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. ÉCRAN DES RÉSULTATS (thème clair manga épuré)          -->
+    <!-- ========================================================= -->
+    <section id="results-screen" class="hidden min-h-screen w-full flex flex-col items-center justify-center bg-manga-clean p-4 sm:p-6">
+        <div class="w-full max-w-3xl">
+            <div class="manga-card rounded-3xl p-6 sm:p-10 text-center mb-6 animate-slide-up">
+                <!-- Cercle de pourcentage -->
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-orange-500 via-red-600 to-sky-500 p-1.5 border-2 border-slate-900 shadow-[5px_5px_0_#0f172a] mb-4">
+                    <div class="w-full h-full rounded-full bg-white flex items-center justify-center">
+                        <span id="result-percent" class="text-2xl sm:text-3xl font-black text-slate-900">0%</span>
+                    </div>
+                </div>
+
+                <h2 id="result-headline" class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">Fin de la partie !</h2>
+                <p id="result-subtext" class="text-sm sm:text-base text-slate-600 font-medium mb-6"></p>
+
+                <!-- Barre de score -->
+                <div class="w-full max-w-md mx-auto h-4 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-900 mb-6">
+                    <div id="result-progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-red-600 to-sky-500 transition-all duration-700" style="width: 0%"></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a]">
+                        <div id="result-score" class="text-xl sm:text-2xl font-black text-emerald-700">0/10</div>
+                        <div class="text-[11px] font-bold text-slate-700">Score</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a]">
+                        <div id="result-errors" class="text-xl sm:text-2xl font-black text-rose-700">0</div>
+                        <div class="text-[11px] font-bold text-slate-700">Erreurs</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a]">
+                        <div id="result-remaining" class="text-xl sm:text-2xl font-black text-sky-700">50</div>
+                        <div class="text-[11px] font-bold text-slate-700">Inédites</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button id="play-again-btn" class="manga-btn w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-red-600 to-sky-500 text-white font-black text-sm sm:text-base">
+                        Nouvelle partie (10 questions inédites)
+                    </button>
+                    <button id="result-home-btn" class="manga-btn w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-sm sm:text-base">
+                        Retour à l'accueil
+                    </button>
+                </div>
+            </div>
+
+            <!-- Détail complet des réponses -->
+            <div class="space-y-3">
+                <h3 class="text-lg font-black text-slate-900 px-1">Revoir toutes les questions</h3>
+                <div id="review-list" class="space-y-3"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODALE DE CONFIRMATION PERSONNALISÉE (sans alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="manga-card rounded-3xl p-6 max-w-sm w-full text-center animate-slide-up">
+            <h3 class="text-xl font-black text-slate-900 mb-2">Réinitialiser l'historique ?</h3>
+            <p class="text-sm text-slate-600 font-medium mb-6">Toutes les 60 questions redeviendront disponibles pour tes prochaines parties.</p>
+            <div class="flex gap-3">
+                <button id="modal-cancel-btn" class="manga-btn flex-1 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-sm">Annuler</button>
+                <button id="modal-confirm-btn" class="manga-btn flex-1 py-2.5 rounded-xl bg-red-600 text-white font-black text-sm">Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. ILLUSTRATIONS SVG SOIGNÉES (preserveAspectRatio="xMidYMid meet")
+        // ============================================================
+        function getQuestionSVG(theme) {
+            const pa = 'preserveAspectRatio="xMidYMid meet"';
+            const svgs = {
+                rasengan: `<svg viewBox="0 0 200 200" ${pa}><defs><radialGradient id="qRg"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#7dd3fc"/><stop offset="80%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="82" fill="url(#qRg)"/><g class="animate-spin-fast svg-origin-center"><ellipse cx="100" cy="100" rx="70" ry="26" fill="none" stroke="#e0f2fe" stroke-width="5"/><ellipse cx="100" cy="100" rx="70" ry="26" transform="rotate(60 100 100)" fill="none" stroke="#0284c7" stroke-width="4"/><ellipse cx="100" cy="100" rx="70" ry="26" transform="rotate(120 100 100)" fill="none" stroke="#bae6fd" stroke-width="5"/></g><circle cx="100" cy="100" r="24" fill="#ffffff" stroke="#0284c7" stroke-width="3"/></svg>`,
+                sharingan: `<svg viewBox="0 0 200 200" ${pa}><circle cx="100" cy="100" r="82" fill="#dc2626" stroke="#0f172a" stroke-width="8"/><circle cx="100" cy="100" r="50" fill="none" stroke="#0f172a" stroke-width="5"/><circle cx="100" cy="100" r="18" fill="#0f172a"/><g fill="#0f172a"><circle cx="100" cy="50" r="11"/><path d="M100 40 Q122 42 114 60 Z"/><g transform="rotate(120 100 100)"><circle cx="100" cy="50" r="11"/><path d="M100 40 Q122 42 114 60 Z"/></g><g transform="rotate(240 100 100)"><circle cx="100" cy="50" r="11"/><path d="M100 40 Q122 42 114 60 Z"/></g></g><ellipse cx="72" cy="64" rx="14" ry="8" transform="rotate(-35 72 64)" fill="#fff" opacity="0.4"/></svg>`,
+                dragonball: `<svg viewBox="0 0 200 200" ${pa}><defs><radialGradient id="qDb" cx="35%" cy="30%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#c2410c"/></radialGradient></defs><circle cx="100" cy="100" r="82" fill="url(#qDb)" stroke="#0f172a" stroke-width="5"/><ellipse cx="68" cy="56" rx="18" ry="9" transform="rotate(-32 68 56)" fill="#fff" opacity="0.55"/><g fill="#dc2626" stroke="#7f1d1d" stroke-width="1"><polygon points="100,62 104,75 118,75 107,84 111,97 100,88 89,97 93,84 82,75 96,75"/><polygon points="72,108 75,118 85,118 77,124 80,134 72,128 64,134 67,124 59,118 69,118"/><polygon points="128,108 131,118 141,118 133,124 136,134 128,128 120,134 123,124 115,118 125,118"/><polygon points="100,126 103,136 113,136 105,142 108,152 100,146 92,152 95,142 87,136 97,136"/></g></svg>`,
+                hollowmask: `<svg viewBox="0 0 200 200" ${pa}><path d="M46 56 Q100 24 154 56 L146 138 Q100 184 54 138 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="5"/><path d="M62 84 L92 98 L68 112 Z M138 84 L108 98 L132 112 Z" fill="#0f172a"/><path d="M74 140 L126 140 M82 132 L82 148 M94 132 L94 148 M106 132 L106 148 M118 132 L118 148" stroke="#0f172a" stroke-width="4"/><path d="M52 72 L78 88 L56 128 Z" fill="#dc2626"/><path d="M52 134 L72 130 L64 148 Z" fill="#dc2626"/></svg>`,
+                strawhat: `<svg viewBox="0 0 200 200" ${pa}><ellipse cx="100" cy="126" rx="88" ry="26" fill="#eab308" stroke="#0f172a" stroke-width="4.5"/><path d="M48 120 Q50 48 100 48 Q150 48 152 120 Z" fill="#facc15" stroke="#0f172a" stroke-width="4.5"/><path d="M49 98 Q100 118 151 98 L152 120 Q100 140 48 120 Z" fill="#dc2626" stroke="#0f172a" stroke-width="3.5"/></svg>`,
+                devilfruit: `<svg viewBox="0 0 200 200" ${pa}><path d="M100 58 Q100 22 132 22" stroke="#78350f" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="100" cy="116" r="64" fill="#9333ea" stroke="#0f172a" stroke-width="5"/><path d="M72 95 C88 80 100 105 84 115 M116 92 C136 88 138 118 118 118 M84 140 C102 128 118 148 96 158" stroke="#f3e8ff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+                nichirin: `<svg viewBox="0 0 200 200" ${pa}><g transform="rotate(-45 100 100)"><rect x="92" y="18" width="16" height="114" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><path d="M82 130 L118 130" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/><rect x="90" y="133" width="20" height="50" rx="3" fill="#dc2626" stroke="#0f172a" stroke-width="3"/></g><path d="M36 142 Q85 96 152 50" stroke="#0ea5e9" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+                sukuna: `<svg viewBox="0 0 200 200" ${pa}><path d="M76 172 L78 66 Q100 32 122 66 L124 172 Z" fill="#a855f7" opacity="0.22"/><path d="M80 168 L84 62 Q100 36 116 62 L120 168 Z" fill="#fca5a5" stroke="#0f172a" stroke-width="4.5"/><path d="M86 58 Q100 44 114 58 L112 72 Q100 76 88 72 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/><path d="M84 102 L116 102 M82 134 L118 134" stroke="#7f1d1d" stroke-width="3.5"/><circle cx="100" cy="118" r="10" fill="#dc2626" stroke="#0f172a" stroke-width="2"/></svg>`,
+                deathnote: `<svg viewBox="0 0 200 200" ${pa}><rect x="44" y="22" width="112" height="156" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="4"/><line x1="60" y1="22" x2="60" y2="178" stroke="#475569" stroke-width="3.5"/><text x="108" y="88" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="900" font-family="serif">DEATH</text><text x="108" y="114" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="900" font-family="serif">NOTE</text></svg>`,
+                wings: `<svg viewBox="0 0 200 200" ${pa}><path d="M100 28 L160 56 L144 134 L100 172 L56 134 L40 56 Z" fill="#1e293b" stroke="#0f172a" stroke-width="5"/><path d="M100 154 L100 60 Q134 68 140 112 Q122 138 100 154 Z" fill="#f8fafc"/><path d="M100 154 L100 60 Q66 68 60 112 Q78 138 100 154 Z" fill="#0ea5e9"/></svg>`,
+                alchemy: `<svg viewBox="0 0 200 200" ${pa}><circle cx="100" cy="100" r="78" fill="none" stroke="#d97706" stroke-width="6"/><circle cx="100" cy="100" r="64" fill="none" stroke="#0f172a" stroke-width="2.5"/><polygon points="100,26 164,136 36,136" fill="none" stroke="#d97706" stroke-width="5"/><polygon points="100,174 164,64 36,64" fill="none" stroke="#f59e0b" stroke-width="4"/></svg>`,
+                clover: `<svg viewBox="0 0 200 200" ${pa}><rect x="44" y="22" width="112" height="156" rx="10" fill="#1e1b4b" stroke="#0f172a" stroke-width="5"/><g fill="#0f172a" stroke="#ef4444" stroke-width="3"><circle cx="100" cy="68" r="18"/><circle cx="72" cy="96" r="18"/><circle cx="128" cy="96" r="18"/><circle cx="80" cy="126" r="18"/><circle cx="120" cy="126" r="18"/></g></svg>`,
+                fist: `<svg viewBox="0 0 200 200" ${pa}><circle cx="100" cy="100" r="78" fill="#ef4444" opacity="0.22"/><rect x="52" y="64" width="96" height="82" rx="22" fill="#facc15" stroke="#0f172a" stroke-width="5"/><line x1="76" y1="64" x2="76" y2="108" stroke="#0f172a" stroke-width="4"/><line x1="100" y1="64" x2="100" y2="108" stroke="#0f172a" stroke-width="4"/><line x1="124" y1="64" x2="124" y2="108" stroke="#0f172a" stroke-width="4"/></svg>`,
+                akatsuki: `<svg viewBox="0 0 200 200" ${pa}><rect width="200" height="200" rx="20" fill="#0f172a"/><path d="M36 124 Q24 98 54 90 Q62 58 96 68 Q122 44 148 76 Q180 82 168 118 Q158 142 124 136 Q96 150 68 136 Q42 142 36 124 Z" fill="#dc2626" stroke="#f8fafc" stroke-width="4.5"/></svg>`,
+                nen: `<svg viewBox="0 0 200 200" ${pa}><circle cx="100" cy="100" r="74" fill="none" stroke="#10b981" stroke-width="6" stroke-dasharray="14 8" class="animate-spin-slow svg-origin-center"/><circle cx="100" cy="100" r="46" fill="#10b981" opacity="0.3"/><circle cx="100" cy="100" r="22" fill="#059669" stroke="#0f172a" stroke-width="3"/></svg>`,
+                kagune: `<svg viewBox="0 0 200 200" ${pa}><circle cx="100" cy="100" r="78" fill="#0f172a" stroke="#ef4444" stroke-width="5"/><circle cx="100" cy="100" r="38" fill="#dc2626"/><circle cx="100" cy="100" r="14" fill="#0f172a"/><circle cx="114" cy="86" r="6" fill="#fca5a5"/></svg>`,
+                chainsaw: `<svg viewBox="0 0 200 200" ${pa}><g transform="rotate(-25 100 100)"><rect x="26" y="76" width="128" height="48" rx="22" fill="#94a3b8" stroke="#0f172a" stroke-width="4.5"/><rect x="148" y="68" width="28" height="64" rx="8" fill="#f97316" stroke="#0f172a" stroke-width="4"/><path d="M40 76 L46 62 L54 76 L62 62 L70 76 L78 62 L86 76 L94 62 L102 76 L110 62 L118 76 L126 62 L134 76" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/></g></svg>`,
+                allmight: `<svg viewBox="0 0 200 200" ${pa}><polygon points="100,18 122,74 182,78 134,116 150,174 100,140 50,174 66,116 18,78 78,74" fill="#2563eb" stroke="#0f172a" stroke-width="5"/><text x="100" y="112" text-anchor="middle" fill="#fef08a" font-size="30" font-weight="900">1</text></svg>`
+            };
+            return svgs[theme] || svgs.rasengan;
+        }
+
+        // ============================================================
+        // 2. BANQUE DE 60 QUESTIONS (100% HISTOIRE, ZÉRO DATE)
+        // ============================================================
+        const ANIME_QUESTIONS = [
+            { id: 1, anime: "Naruto Shippuden", theme: "rasengan", question: "Quel chakra élémentaire Naruto ajoute-t-il au Rasengan pour créer le Rasenshuriken ?", options: ["Foudre (Raiton)", "Vent (Futon)", "Feu (Katon)", "Terre (Doton)"], answer: 1, explanation: "Naruto maîtrise l'affinité Futon (Vent) et la fusionne au Rasengan avec ses clones." },
+            { id: 2, anime: "Naruto Shippuden", theme: "akatsuki", question: "Quel membre de l'Akatsuki est le principal adversaire de Naruto lors de l'attaque de Konoha ?", options: ["Deidara", "Pain (Tendô)", "Kisame", "Sasori"], answer: 1, explanation: "Pain détruit le village avec le Shinra Tensei avant d'affronter Naruto en Mode Ermite." },
+            { id: 3, anime: "Naruto", theme: "sharingan", question: "Comment Sasuke obtient-il son Mangekyô Sharingan ?", options: ["En s'entraînant avec Orochimaru", "Après la mort d'Itachi et la vérité révélée", "En battant Gaara", "En absorbant le chakra de Kurama"], answer: 1, explanation: "Le choc émotionnel de la mort d'Itachi éveille le Mangekyô Sharingan de Sasuke." },
+            { id: 4, anime: "Naruto Shippuden", theme: "rasengan", question: "Dans quel lieu Naruto apprend-il le Mode Ermite ?", options: ["La grotte de Ryûchi", "Le Mont Myôboku", "Le pays de la Foudre", "La vallée de la Fin"], answer: 1, explanation: "Fukasaku emmène Naruto au Mont Myôboku, le mont des crapauds." },
+            { id: 5, anime: "Naruto Shippuden", theme: "akatsuki", question: "Qui est véritablement l'homme masqué se faisant appeler Tobi ?", options: ["Madara Uchiwa", "Shisui Uchiwa", "Obito Uchiwa", "Danzo Shimura"], answer: 2, explanation: "Son masque se brise durant la Quatrième Grande Guerre Ninja, révélant Obito Uchiwa." },
+            { id: 6, anime: "Naruto", theme: "sharingan", question: "Quelle est la faiblesse principale du Mangekyô Sharingan ?", options: ["Il consomme trop de chakra et rend aveugle", "Il ne fonctionne que sous la pluie", "Il ne marche pas sur les humains", "Il guérit l'adversaire"], answer: 0, explanation: "L'usage répété du Mangekyô Sharingan entraîne une perte progressive de la vue." },
+            { id: 7, anime: "Naruto Shippuden", theme: "rasengan", question: "Qui a inventé le Rasengan original ?", options: ["Jiraya", "Minato Namikaze", "Kakashi Hatake", "Hashirama Senju"], answer: 1, explanation: "Le Quatrième Hokage, Minato Namikaze, s'est inspiré de l'orbe des démons à queues." },
+            { id: 8, anime: "Naruto Shippuden", theme: "akatsuki", question: "Quel est le nom du démon à neuf queues scellé en Naruto ?", options: ["Shukaku", "Gyûki", "Kurama", "Matatabi"], answer: 2, explanation: "Kurama est le renard à neuf queues qui devient ensuite le fidèle allié de Naruto." },
+            { id: 9, anime: "Bleach", theme: "hollowmask", question: "Comment s'appelle le Bankai d'Ichigo Kurosaki ?", options: ["Senbonzakura Kageyoshi", "Tensa Zangetsu", "Daiguren Hyôrinmaru", "Ryûjin Jakka"], answer: 1, explanation: "Tensa Zangetsu condense la puissance d'Ichigo dans un katana noir très fin." },
+            { id: 10, anime: "Bleach", theme: "hollowmask", question: "Quel capitaine trahit la Soul Society pour s'emparer du Hôgyoku ?", options: ["Byakuya Kuchiki", "Kenpachi Zaraki", "Sôsuke Aizen", "Tôshirô Hitsugaya"], answer: 2, explanation: "Sôsuke Aizen simule sa propre mort pour manipuler toute la Soul Society." },
+            { id: 11, anime: "Bleach", theme: "hollowmask", question: "Quelle attaque emblématique Ichigo lance-t-il avec Zangetsu ?", options: ["Getsuga Tenshô", "Kamehameha", "Black Meteorite", "Detroit Smash"], answer: 0, explanation: "Le Getsuga Tenshô libère une vague concentrée d'énergie spirituelle." },
+            { id: 12, anime: "Bleach", theme: "hollowmask", question: "Qui est le 4e Espada qu'Ichigo affronte dans le Hueco Mundo ?", options: ["Grimmjow", "Ulquiorra Cifer", "Nnoitra", "Barragan"], answer: 1, explanation: "Ulquiorra pousse Ichigo jusqu'à sa transformation en Hollow complet." },
+            { id: 13, anime: "Bleach", theme: "nichirin", question: "Comment s'appelle le Zanpakutô de Byakuya Kuchiki ?", options: ["Zabimaru", "Senbonzakura", "Benihime", "Kyôka Suigetsu"], answer: 1, explanation: "Senbonzakura se fragmente en milliers de lames semblables à des pétales de cerisier." },
+            { id: 14, anime: "Bleach", theme: "hollowmask", question: "Qui transfère ses pouvoirs de Shinigami à Ichigo au tout début ?", options: ["Orihime Inoue", "Rukia Kuchiki", "Yoruichi Shihôin", "Uryû Ishida"], answer: 1, explanation: "Blessée par un Hollow, Rukia transfère ses pouvoirs à Ichigo pour sauver sa famille." },
+            { id: 15, anime: "Bleach", theme: "hollowmask", question: "Quel groupe d'anciens Shinigamis apprend à Ichigo à contrôler son masque ?", options: ["Les Espadas", "Les Visards", "Les Sternritters", "Les Fullbringers"], answer: 1, explanation: "Les Visards, menés par Shinji Hirako, maîtrisent leurs pouvoirs de Hollow." },
+            { id: 16, anime: "Dragon Ball Super", theme: "dragonball", question: "Contre quel combattant Son Goku éveille-t-il l'Ultra Instinct pour la première fois ?", options: ["Hit", "Jiren", "Black Goku", "Golden Freezer"], answer: 1, explanation: "Goku éveille l'Ultra Instinct non maîtrisé face à Jiren au Tournoi du Pouvoir." },
+            { id: 17, anime: "Dragon Ball Z", theme: "dragonball", question: "Sur quelle planète Goku devient-il Super Saiyan pour la première fois ?", options: ["Terre", "Végéta", "Namek", "Yardrat"], answer: 2, explanation: "La colère provoquée par la mort de Krilin face à Freezer déclenche la transformation." },
+            { id: 18, anime: "Dragon Ball Z", theme: "dragonball", question: "Quel personnage bat Cell parfait lors du Cell Game ?", options: ["Son Goku", "Vegeta", "Son Gohan", "Trunks du futur"], answer: 2, explanation: "Gohan atteint le Super Saiyan 2 et terrasse Cell avec un Kaméhaméha Père-Fils." },
+            { id: 19, anime: "Dragon Ball Z", theme: "dragonball", question: "Quel est le nom de la fusion par la danse entre Goku et Vegeta ?", options: ["Vegetto", "Gogeta", "Gotenks", "Kefla"], answer: 1, explanation: "La danse donne Gogeta, tandis que les Potaras donnent Vegetto." },
+            { id: 20, anime: "Dragon Ball Super", theme: "dragonball", question: "Quel ange entraîne Goku et Vegeta chez Beerus ?", options: ["Vados", "Whis", "Le Grand Prêtre", "Merus"], answer: 1, explanation: "Whis est l'ange et maître d'arts martiaux de Beerus." },
+            { id: 21, anime: "Dragon Ball Z", theme: "dragonball", question: "Quelle technique Goku utilise-t-il pour vaincre Kid Buu ?", options: ["Le Final Flash", "Le Makankôsappô", "Le Genkidama", "Le Taiyoken"], answer: 2, explanation: "Goku rassemble l'énergie des habitants de la Terre pour créer un immense Genkidama." },
+            { id: 22, anime: "Dragon Ball", theme: "dragonball", question: "Qui est le premier maître à enseigner le Kaméhaméha à Goku ?", options: ["Maître Kaïo", "Tortue Géniale (Kamé Sennin)", "Piccolo", "Grand-père Gohan"], answer: 1, explanation: "Goku reproduit le Kaméhaméha du premier coup après l'avoir vu exécuté par Tortue Géniale." },
+            { id: 23, anime: "One Piece", theme: "devilfruit", question: "Quel est le véritable nom du Fruit du Démon de Luffy ?", options: ["Gomu Gomu no Mi", "Hito Hito no Mi, modèle Nika", "Mera Mera no Mi", "Ope Ope no Mi"], answer: 1, explanation: "Le Gouvernement Mondial a caché son vrai nom lié au dieu du soleil Nika." },
+            { id: 24, anime: "One Piece", theme: "strawhat", question: "Qui a offert son chapeau de paille à Luffy enfant ?", options: ["Gol D. Roger", "Shanks le Roux", "Rayleigh", "Portgas D. Ace"], answer: 1, explanation: "Shanks confie son chapeau à Luffy en attendant qu'il devienne un grand pirate." },
+            { id: 25, anime: "One Piece", theme: "strawhat", question: "Contre quel ennemi Luffy utilise-t-il le Gear 4 (Boundman) pour la première fois ?", options: ["Crocodile", "Rob Lucci", "Donquixote Doflamingo", "Ener"], answer: 2, explanation: "Luffy révèle le Gear 4 à Dressrosa pour briser la défense de Doflamingo." },
+            { id: 26, anime: "One Piece", theme: "devilfruit", question: "Combien de sabres Roronoa Zoro utilise-t-il dans son style Santôryû ?", options: ["Trois", "Deux", "Un", "Quatre"], answer: 0, explanation: "Zoro tient un sabre dans chaque main et le troisième entre ses dents." },
+            { id: 27, anime: "One Piece", theme: "strawhat", question: "Quel est le nom du premier navire de l'équipage de Luffy ?", options: ["Le Thousand Sunny", "Le Vogue Merry", "Le Moby Dick", "L'Oro Jackson"], answer: 1, explanation: "Le Vogue Merry accompagne l'équipage jusqu'à Enies Lobby." },
+            { id: 28, anime: "One Piece", theme: "devilfruit", question: "Quel fruit du démon possédait Portgas D. Ace ?", options: ["Magu Magu no Mi", "Mera Mera no Mi", "Gura Gura no Mi", "Hie Hie no Mi"], answer: 1, explanation: "Le Mera Mera no Mi (Fruit du Feu) a ensuite été mangé par Sabo." },
+            { id: 29, anime: "L'Attaque des Titans", theme: "wings", question: "Quel Titan géant de 60 mètres détruit la porte du mur Maria ?", options: ["Titan Cuirassé", "Titan Colossal", "Titan Bestial", "Titan Charrette"], answer: 1, explanation: "Le Titan Colossal ouvre la brèche dans le district de Shiganshina." },
+            { id: 30, anime: "L'Attaque des Titans", theme: "wings", question: "Quel corps d'armée porte les « Ailes de la Liberté » ?", options: ["Brigades Spéciales", "Garnison", "Bataillon d'Exploration", "Police Militaire"], answer: 2, explanation: "Le Bataillon d'Exploration sort des murs pour découvrir la vérité sur les Titans." },
+            { id: 31, anime: "L'Attaque des Titans", theme: "wings", question: "Quel objet Eren offre-t-il à Mikasa dans leur enfance ?", options: ["Une bague", "Une écharpe rouge", "Un collier", "Une dague"], answer: 1, explanation: "Mikasa porte cette écharpe rouge en permanence." },
+            { id: 32, anime: "L'Attaque des Titans", theme: "wings", question: "Qui est considéré comme le soldat le plus fort de l'humanité ?", options: ["Erwin Smith", "Livaï Ackerman", "Jean Kirstein", "Armin Arlert"], answer: 1, explanation: "Livaï possède une maîtrise inégalée de l'équipement tridimensionnel." },
+            { id: 33, anime: "L'Attaque des Titans", theme: "wings", question: "Que découvrent les héros dans le sous-sol de Grisha Jäger ?", options: ["Des armes modernes", "Des photos et carnets révélant le monde extérieur", "Un portail", "Un vaccin"], answer: 1, explanation: "Ces documents prouvent que l'humanité existe toujours hors des murs." },
+            { id: 34, anime: "L'Attaque des Titans", theme: "wings", question: "Comment s'appelle le plan d'Eren avec les Titans des murs ?", options: ["L'Éclipse", "Le Grand Terrassement", "La Purge", "L'Hiver Éternel"], answer: 1, explanation: "Eren libère des millions de Titans Colossaux grâce au Titan Originel." },
+            { id: 35, anime: "Demon Slayer", theme: "nichirin", question: "Quel est l'objectif principal de Tanjiro Kamado ?", options: ["Devenir roi", "Rendre son humanité à sa sœur Nezuko", "Venger Urokodaki", "Trouver un trésor"], answer: 1, explanation: "Nezuko est la seule survivante de sa famille, mais transformée en démon." },
+            { id: 36, anime: "Demon Slayer", theme: "nichirin", question: "Quel est le premier souffle appris par Tanjiro ?", options: ["Foudre", "Eau", "Vent", "Pierre"], answer: 1, explanation: "Urokodaki forme Tanjiro au Souffle de l'Eau." },
+            { id: 37, anime: "Demon Slayer", theme: "nichirin", question: "Quel Pilier affronte Akaza dans le Train de l'Infini ?", options: ["Giyu Tomioka", "Kyôjurô Rengoku", "Tengen Uzui", "Shinobu Kochô"], answer: 1, explanation: "Le Pilier de la Flamme se sacrifie pour protéger les passagers." },
+            { id: 38, anime: "Demon Slayer", theme: "nichirin", question: "Qui est le démon originel, créateur de tous les démons ?", options: ["Akaza", "Muzan Kibutsuji", "Dôma", "Kokushibo"], answer: 1, explanation: "Muzan cherche un moyen de résister à la lumière du soleil." },
+            { id: 39, anime: "Demon Slayer", theme: "nichirin", question: "Quelle est la particularité de Zenitsu en combat ?", options: ["Il devient surpuissant en s'endormant", "Il combat les yeux bandés", "Il utilise deux sabres", "Il est immortel"], answer: 0, explanation: "Inconscient, Zenitsu exécute le Souffle de la Foudre à la perfection." },
+            { id: 40, anime: "Jujutsu Kaisen", theme: "sukuna", question: "Comment Yuji Itadori devient-il le réceptacle de Sukuna ?", options: ["Il avale un doigt maudit pour sauver ses amis", "Il est né ainsi", "Gojo lui donne", "Il touche une épée"], answer: 0, explanation: "Yuji mange le doigt du Roi des Fléaux lors de l'attaque de son lycée." },
+            { id: 41, anime: "Jujutsu Kaisen", theme: "sukuna", question: "Comment s'appelle l'Extension du Territoire de Satoru Gojo ?", options: ["Autel Démoniaque", "Sphère de l'Espace Infini", "Jardin des Ombres", "Cercueil de Fer"], answer: 1, explanation: "Elle submerge l'adversaire d'un flux infini d'informations." },
+            { id: 42, anime: "Jujutsu Kaisen", theme: "sukuna", question: "Combien de doigts possède Ryomen Sukuna au total ?", options: ["10", "15", "20", "24"], answer: 2, explanation: "Les 20 doigts de Sukuna sont des reliques de classe S." },
+            { id: 43, anime: "Jujutsu Kaisen", theme: "sukuna", question: "Quel pouvoir de Gojo arrête les attaques avant de le toucher ?", options: ["L'Infini (Mugen)", "Mur Absolu", "Vide Rouge", "Sharingan"], answer: 0, explanation: "L'Infini ralentit infiniment tout objet s'approchant de lui." },
+            { id: 44, anime: "Jujutsu Kaisen", theme: "sukuna", question: "Comment Megumi Fushiguro invoque-t-il ses Shikigamis ?", options: ["Un katana", "Des ombres formées avec ses mains", "Des cartes", "Un grimoire"], answer: 1, explanation: "Sa technique des Dix Ombres utilise ses ombres comme intermédiaire." },
+            { id: 45, anime: "Death Note", theme: "deathnote", question: "Quel Shinigami laisse tomber son cahier dans le monde humain ?", options: ["Rem", "Ryuk", "Sidoh", "Gelus"], answer: 1, explanation: "Ryuk s'ennuyait et voulait se divertir." },
+            { id: 46, anime: "Death Note", theme: "deathnote", question: "Que faut-il pour tuer quelqu'un avec le Death Note ?", options: ["Son âge et son adresse", "Son nom complet et son visage en tête", "Sa photo", "Son groupe sanguin"], answer: 1, explanation: "Il faut écrire le nom exact en visualisant le visage de la cible." },
+            { id: 47, anime: "Death Note", theme: "deathnote", question: "Quel fruit Ryuk adore-t-il ?", options: ["Les bananes", "Les pommes rouges", "Les fraises", "Les oranges"], answer: 1, explanation: "Ryuk est complètement accro aux pommes du monde humain." },
+            { id: 48, anime: "Death Note", theme: "deathnote", question: "Quel pseudonyme est donné à Light Yagami par le public ?", options: ["Zéro", "Kira", "X", "Shadow"], answer: 1, explanation: "Kira vient de la prononciation japonaise du mot Killer." },
+            { id: 49, anime: "My Hero Academia", theme: "allmight", question: "Comment Izuku Midoriya obtient-il le One For All ?", options: ["Sous une cascade", "En avalant un cheveu d'All Might", "Par examen écrit", "En battant Bakugo"], answer: 1, explanation: "Le One For All se transmet volontairement par l'ADN." },
+            { id: 50, anime: "My Hero Academia", theme: "allmight", question: "Quel est l'Alter de Katsuki Bakugo ?", options: ["Glace et Feu", "Explosions grâce à sa sueur", "Gravité zéro", "Vitesse lumineuse"], answer: 1, explanation: "Sa sueur est similaire à la nitroglycérine." },
+            { id: 51, anime: "My Hero Academia", theme: "allmight", question: "Qui est l'ennemi juré capable de voler les Alters ?", options: ["Stain", "All For One", "Overhaul", "Dabi"], answer: 1, explanation: "All For One vole et redistribue les Alters des autres." },
+            { id: 52, anime: "Hunter x Hunter", theme: "nen", question: "Quelle est la technique signature de Gon Freecss ?", options: ["Jajanken", "Godspeed", "Chaînes du Jugement", "Bungee Gum"], answer: 0, explanation: "Inspirée de pierre-feuille-ciseaux." },
+            { id: 53, anime: "Hunter x Hunter", theme: "nen", question: "De quel type de Nen est Kirua Zoldyck ?", options: ["Renforcement", "Transformation", "Émission", "Manipulation"], answer: 1, explanation: "Kirua transforme son aura en électricité." },
+            { id: 54, anime: "Hunter x Hunter", theme: "nen", question: "Pourquoi Kurapika traque-t-il la Brigade Fantôme ?", options: ["Pour leur or", "Pour venger son clan Kuruta", "Pour devenir Hunter", "Pour son frère"], answer: 1, explanation: "La Brigade a exterminé son clan pour voler leurs yeux écarlates." },
+            { id: 55, anime: "Fullmetal Alchemist", theme: "alchemy", question: "Pourquoi les frères Elric ont-ils perdu des parties de leurs corps ?", options: ["La guerre", "En tentant une transmutation humaine interdite", "Une maladie", "Un accident"], answer: 1, explanation: "Ils ont voulu ressusciter leur mère par l'alchimie." },
+            { id: 56, anime: "Fullmetal Alchemist", theme: "alchemy", question: "Quel objet mythique les frères Elric recherchent-ils ?", options: ["L'Élixir d'or", "La Pierre Philosophale", "Le Calice sacré", "La Clé du Temps"], answer: 1, explanation: "La Pierre Philosophale permet de contourner l'échange équivalent." },
+            { id: 57, anime: "One Punch Man", theme: "fist", question: "Quel entraînement Saitama affirme-t-il avoir suivi ?", options: ["100 pompes, 100 abdos, 100 squats et 10 km par jour", "Méditer 10 ans", "Boire une potion", "Combattre des dieux"], answer: 0, explanation: "Cet entraînement simple a brisé ses limiteurs physiques." },
+            { id: 58, anime: "Black Clover", theme: "clover", question: "Combien de feuilles possède le grimoire d'Asta ?", options: ["3", "4", "5", "6"], answer: 2, explanation: "Un démon réside dans la cinquième feuille du trèfle." },
+            { id: 59, anime: "Tokyo Ghoul", theme: "kagune", question: "Que doit manger Kaneki après être devenu une demi-goule ?", options: ["De la viande crue animale", "De la chair humaine (et du café)", "Des légumes", "Du sucre"], answer: 1, explanation: "La nourriture humaine normale devient immangeable pour lui." },
+            { id: 60, anime: "Chainsaw Man", theme: "chainsaw", question: "Quel est le nom du démon-tronçonneuse qui fusionne avec Denji ?", options: ["Makima", "Pochita", "Power", "Aki"], answer: 1, explanation: "Pochita remplace le cœur de Denji pour le sauver." }
+        ];
+
+        // ============================================================
+        // 3. LOGIQUE DU QUIZ & NON-RÉPÉTITION (LOCALSTORAGE)
+        // ============================================================
+        const STORAGE_KEY = 'animequiz_arena_seen_v4';
+        const QUESTIONS_PER_GAME = 10;
+
+        const state = {
+            questions: [],
+            index: 0,
+            score: 0,
+            answered: false,
+            history: [],
+            timerEnabled: false,
+            timeLeft: 20,
+            timerId: null
+        };
+
+        const els = {
+            homeScreen: document.getElementById('home-screen'),
+            quizScreen: document.getElementById('quiz-screen'),
+            resultsScreen: document.getElementById('results-screen'),
+            homeSeen: document.getElementById('home-seen-count'),
+            homeRemaining: document.getElementById('home-remaining-count'),
+            bankBar: document.getElementById('bank-progress-bar'),
+            timerToggle: document.getElementById('timer-toggle'),
+            startBtn: document.getElementById('start-quiz-btn'),
+            resetBtn: document.getElementById('reset-history-btn'),
+            quizHomeBtn: document.getElementById('quiz-home-btn'),
+            animeBadge: document.getElementById('quiz-anime-badge'),
+            timerBadge: document.getElementById('quiz-timer-badge'),
+            timerValue: document.getElementById('timer-value'),
+            qNum: document.getElementById('quiz-q-num'),
+            qBar: document.getElementById('quiz-progress-bar'),
+            svgBox: document.getElementById('question-svg-box'),
+            qText: document.getElementById('quiz-question-text'),
+            options: document.getElementById('quiz-options'),
+            explanation: document.getElementById('quiz-explanation'),
+            expEmoji: document.getElementById('explanation-emoji'),
+            expTitle: document.getElementById('explanation-title'),
+            expBody: document.getElementById('explanation-body'),
+            score: document.getElementById('quiz-score'),
+            nextBtn: document.getElementById('next-question-btn'),
+            resPercent: document.getElementById('result-percent'),
+            resBar: document.getElementById('result-progress-bar'),
+            resHeadline: document.getElementById('result-headline'),
+            resSubtext: document.getElementById('result-subtext'),
+            resScore: document.getElementById('result-score'),
+            resErrors: document.getElementById('result-errors'),
+            resRemaining: document.getElementById('result-remaining'),
+            playAgainBtn: document.getElementById('play-again-btn'),
+            resHomeBtn: document.getElementById('result-home-btn'),
+            reviewList: document.getElementById('review-list'),
+            modal: document.getElementById('confirm-modal'),
+            modalCancel: document.getElementById('modal-cancel-btn'),
+            modalConfirm: document.getElementById('modal-confirm-btn')
+        };
+
+        function getSeenIds() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveSeenIds(ids) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set(ids)]));
+            } catch (e) {}
+        }
+
+        function updateHomeCounters() {
+            const seen = getSeenIds().length;
+            const total = ANIME_QUESTIONS.length;
+            const remaining = Math.max(0, total - seen);
+            els.homeSeen.textContent = seen;
+            els.homeRemaining.textContent = remaining;
+            els.bankBar.style.width = `${Math.round((seen / total) * 100)}%`;
+            els.startBtn.textContent = remaining === 0
+                ? "Toutes vues ! Réinitialiser"
+                : "Commencer le Quiz";
+        }
+
+        function showScreen(screen) {
+            clearInterval(state.timerId);
+            [els.homeScreen, els.quizScreen, els.resultsScreen].forEach(s => s.classList.add('hidden'));
+            screen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz() {
+            const seenIds = getSeenIds();
+            const unseen = ANIME_QUESTIONS.filter(q => !seenIds.includes(q.id));
+            if (unseen.length === 0) {
+                els.modal.classList.remove('hidden');
+                return;
+            }
+            const batch = shuffle(unseen).slice(0, QUESTIONS_PER_GAME);
+            saveSeenIds([...seenIds, ...batch.map(q => q.id)]);
+            updateHomeCounters();
+
+            state.questions = batch;
+            state.index = 0;
+            state.score = 0;
+            state.history = [];
+            state.timerEnabled = els.timerToggle.checked;
+            els.score.textContent = "0";
+            showScreen(els.quizScreen);
+            renderQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(state.timerId);
+            if (!state.timerEnabled) {
+                els.timerBadge.classList.add('hidden');
+                return;
+            }
+            state.timeLeft = 20;
+            els.timerValue.textContent = state.timeLeft;
+            els.timerBadge.classList.remove('hidden');
+            state.timerId = setInterval(() => {
+                state.timeLeft--;
+                els.timerValue.textContent = state.timeLeft;
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerId);
+                    handleAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            state.answered = false;
+            const q = state.questions[state.index];
+            els.animeBadge.textContent = q.anime;
+            els.qNum.textContent = state.index + 1;
+            els.qBar.style.width = `${(state.index / state.questions.length) * 100}%`;
+            els.svgBox.innerHTML = getQuestionSVG(q.theme);
+            els.qText.textContent = q.question;
+            els.explanation.classList.add('hidden');
+            els.nextBtn.classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            els.options.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'manga-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-white text-slate-900 flex items-center gap-3 font-bold text-sm sm:text-base';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 border-2 border-slate-900 flex items-center justify-center text-xs font-black shrink-0">${letters[idx]}</span>
+                    <span class="flex-1">${opt}</span>
+                    <span class="badge shrink-0"></span>
+                `;
+                btn.addEventListener('click', () => handleAnswer(idx));
+                els.options.appendChild(btn);
+            });
+            startTimer();
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (state.answered) return;
+            state.answered = true;
+            clearInterval(state.timerId);
+
+            const q = state.questions[state.index];
+            const isCorrect = selectedIndex === q.answer;
+            const buttons = els.options.querySelectorAll('button');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-700 bg-emerald-100 text-emerald-950 flex items-center gap-3 font-bold text-sm sm:text-base shadow-[3px_3px_0_#047857]';
+                    btn.querySelector('.badge').textContent = '✓';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-rose-700 bg-rose-100 text-rose-950 flex items-center gap-3 font-bold text-sm sm:text-base shadow-[3px_3px_0_#be123c]';
+                    btn.querySelector('.badge').textContent = '✗';
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            if (isCorrect) {
+                state.score++;
+                els.score.textContent = state.score;
+                els.expEmoji.textContent = '🔥';
+                els.expTitle.textContent = 'Bonne réponse !';
+                els.expTitle.className = 'font-black text-sm sm:text-base mb-1 text-emerald-800';
+                els.explanation.className = 'mt-6 p-4 sm:p-5 rounded-2xl border-2 border-emerald-700 bg-emerald-50 shadow-[4px_4px_0_#047857] animate-slide-up';
+            } else {
+                els.expEmoji.textContent = selectedIndex === -1 ? '⏱' : '⚡';
+                els.expTitle.textContent = selectedIndex === -1
+                    ? `Temps écoulé ! Réponse : ${q.options[q.answer]}`
+                    : `Raté ! La bonne réponse était : ${q.options[q.answer]}`;
+                els.expTitle.className = 'font-black text-sm sm:text-base mb-1 text-rose-800';
+                els.explanation.className = 'mt-6 p-4 sm:p-5 rounded-2xl border-2 border-rose-700 bg-rose-50 shadow-[4px_4px_0_#be123c] animate-slide-up';
+            }
+
+            els.expBody.textContent = q.explanation;
+            state.history.push({
+                anime: q.anime,
+                question: q.question,
+                selected: selectedIndex === -1 ? 'Temps écoulé' : q.options[selectedIndex],
+                correct: q.options[q.answer],
+                isCorrect,
+                explanation: q.explanation
+            });
+
+            els.qBar.style.width = `${((state.index + 1) / state.questions.length) * 100}%`;
+            els.nextBtn.textContent = state.index === state.questions.length - 1 ? "Voir les résultats →" : "Question suivante →";
+            els.nextBtn.classList.remove('hidden');
+        }
+
+        function showResults() {
+            const total = state.questions.length;
+            const pct = Math.round((state.score / total) * 100);
+            const remaining = Math.max(0, ANIME_QUESTIONS.length - getSeenIds().length);
+
+            els.resPercent.textContent = `${pct}%`;
+            els.resBar.style.width = `${pct}%`;
+            els.resScore.textContent = `${state.score}/${total}`;
+            els.resErrors.textContent = total - state.score;
+            els.resRemaining.textContent = remaining;
+
+            if (pct >= 90) {
+                els.resHeadline.textContent = "Niveau Ultra Instinct ! 🏆";
+                els.resSubtext.textContent = "Score exceptionnel ! Tu maîtrises parfaitement les manga.";
+            } else if (pct >= 70) {
+                els.resHeadline.textContent = "Véritable Pilier du Shōnen ! 🔥";
+                els.resSubtext.textContent = "Très belle performance sur cette série inédite.";
+            } else if (pct >= 50) {
+                els.resHeadline.textContent = "Bon combat ! ⚔️";
+                els.resSubtext.textContent = "Tu as de solides bases, continue sur ta lancée !";
+            } else {
+                els.resHeadline.textContent = "L'entraînement continue ! 💪";
+                els.resSubtext.textContent = "Même Naruto et Goku ont commencé par apprendre. Retente ta chance !";
+            }
+
+            els.reviewList.innerHTML = '';
+            state.history.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-2xl bg-white border-2 border-slate-900 shadow-[4px_4px_0_#0f172a] border-l-8 ${item.isCorrect ? 'border-l-emerald-500' : 'border-l-rose-500'}`;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[11px] font-black uppercase text-orange-600">${item.anime}</span>
+                        <span class="text-[11px] font-black px-2 py-0.5 rounded-full border border-slate-900 ${item.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${item.isCorrect ? 'Correct' : 'Erreur'}</span>
+                    </div>
+                    <p class="font-extrabold text-sm text-slate-900 mb-1">${i + 1}. ${item.question}</p>
+                    <p class="text-xs text-slate-700 font-medium">Ta réponse : <strong class="${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${item.selected}</strong></p>
+                    ${!item.isCorrect ? `<p class="text-xs text-slate-700 font-medium">Bonne réponse : <strong class="text-emerald-700">${item.correct}</strong></p>` : ''}
+                    <p class="text-xs text-slate-600 italic mt-1">${item.explanation}</p>
+                `;
+                els.reviewList.appendChild(div);
+            });
+            showScreen(els.resultsScreen);
+        }
+
+        // Événements
+        els.startBtn.addEventListener('click', startQuiz);
+        els.playAgainBtn.addEventListener('click', startQuiz);
+        els.quizHomeBtn.addEventListener('click', () => showScreen(els.homeScreen));
+        els.resHomeBtn.addEventListener('click', () => showScreen(els.homeScreen));
+        els.nextBtn.addEventListener('click', () => {
+            if (state.index < state.questions.length - 1) {
+                state.index++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+        els.resetBtn.addEventListener('click', () => els.modal.classList.remove('hidden'));
+        els.modalCancel.addEventListener('click', () => els.modal.classList.add('hidden'));
+        els.modalConfirm.addEventListener('click', () => {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            updateHomeCounters();
+            els.modal.classList.add('hidden');
+        });
+
+        updateHomeCounters();
+    </script>
+</body>
+</html>
